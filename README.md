@@ -10,6 +10,18 @@ SmartCart is an e-commerce platform that uses the same marketing for all custome
 
 You can enter one customer's details, or upload a CSV file to get a summary of many customers. The required columns are shown on the page.
 
+## Who is it for
+
+It is for marketing teams and analysts in e-commerce who want to understand their customers and plan better.
+
+## How it helps
+
+- Send the right offer to the right type of customer, instead of the same offer to everyone.
+- Find customers who may leave and try to bring them back.
+- See who visits the website but does not buy much.
+- Know whether to reach a customer through web, catalog or store.
+- Plan festival offers for each type.
+
 ## How I trained the model
 
 I cleaned the data, created a few new features like age and total spending, and removed outliers. Then I encoded and scaled the data, reduced it to 3 components using PCA, and used KMeans to make 4 clusters.
@@ -33,7 +45,7 @@ Along with the model, I added some simple rules:
 
 ## Files
 
-- `SmartCart Clustering System.pdf`: problem statement
+- `SmartCart_Clustering_System.pdf`: problem statement
 - `smartcart_customers.csv`: dataset
 - `smartcart.ipynb`: my training work
 - `train.py`: trains and saves the model
