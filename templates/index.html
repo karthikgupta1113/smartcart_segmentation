@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartCart</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+    <div class="box">
+        <h1>SmartCart</h1>
+        <div class="layout">
+            <div class="left">
+                <h2>Single Customer</h2>
+                <form id="form">
+                    <label for="income">Income</label>
+                    <input type="number" id="income" name="income" min="0" required>
+
+                    <label for="age">Age</label>
+                    <input type="number" id="age" name="age" min="0" required>
+
+                    <label for="education">Education</label>
+                    <select id="education" name="education" required>
+                        <option value="">Select</option>
+                        <option value="Undergraduate">Undergraduate</option>
+                        <option value="Graduate">Graduate</option>
+                        <option value="Postgraduate">Postgraduate</option>
+                    </select>
+
+                    <label for="living_with">Living With</label>
+                    <select id="living_with" name="living_with" required>
+                        <option value="">Select</option>
+                        <option value="Alone">Alone</option>
+                        <option value="Partner">Partner</option>
+                    </select>
+
+                    <label for="children">Children</label>
+                    <input type="number" id="children" name="children" min="0" required>
+
+                    <label for="total_spending">Total Spending</label>
+                    <input type="number" id="total_spending" name="total_spending" min="0" required>
+
+                    <label for="web_purchases">Web Purchases</label>
+                    <input type="number" id="web_purchases" name="web_purchases" min="0" required>
+
+                    <label for="catalog_purchases">Catalog Purchases</label>
+                    <input type="number" id="catalog_purchases" name="catalog_purchases" min="0" required>
+
+                    <label for="store_purchases">Store Purchases</label>
+                    <input type="number" id="store_purchases" name="store_purchases" min="0" required>
+
+                    <label for="deal_purchases">Deal Purchases</label>
+                    <input type="number" id="deal_purchases" name="deal_purchases" min="0" required>
+
+                    <label for="web_visits">Web Visits</label>
+                    <input type="number" id="web_visits" name="web_visits" min="0" required>
+
+                    <label for="recency">Recency (days since last purchase)</label>
+                    <input type="number" id="recency" name="recency" min="0" required>
+
+                    <button type="submit">Predict</button>
+                </form>
+
+                <div id="result" class="result"></div>
+            </div>
+
+            <div class="divider"></div>
+
+            <div class="right">
+                <h2>Upload CSV</h2>
+                <p class="info">Upload a CSV of e-commerce customer data, one row per customer, with these columns and ranges:
+Year_Birth (1940-1996)
+Education: Basic, 2n Cycle, Graduation, Master, PhD
+Marital_Status: Married, Together, Single, Divorced, Widow, Absurd, YOLO
+Income (1730-162397)
+Kidhome (0-2)
+Teenhome (0-2)
+Dt_Customer: DD-MM-YYYY
+Recency (0-99)
+MntWines (0-1493)
+MntFruits (0-199)
+MntMeatProducts (0-1725)
+MntFishProducts (0-259)
+MntSweetProducts (0-263)
+MntGoldProds (0-362)
+NumDealsPurchases (0-15)
+NumWebPurchases (0-27)
+NumCatalogPurchases (0-28)
+NumStorePurchases (0-13)
+NumWebVisitsMonth (0-20)
+Complain (0-1)
+Response (0-1)</p>
+                <form id="uploadForm">
+                    <input type="file" id="csvFile" accept=".csv" required>
+                    <button type="submit">Upload</button>
+                </form>
+                <div id="uploadResult" class="result"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById("form");
+        const result = document.getElementById("result");
+
+        form.addEventListener("submit", async function (e) {
+            e.preventDefault();
+
+            const data = {
+                income: Number(document.getElementById("income").value),
+                age: Number(document.getElementById("age").value),
+                education: document.getElementById("education").value,
+                living_with: document.getElementById("living_with").value,
+                children: Number(document.getElementById("children").value),
+                total_spending: Number(document.getElementById("total_spending").value),
+                web_purchases: Number(document.getElementById("web_purchases").value),
+                catalog_purchases: Number(document.getElementById("catalog_purchases").value),
+                store_purchases: Number(document.getElementById("store_purchases").value),
+                deal_purchases: Number(document.getElementById("deal_purchases").value),
+                web_visits: Number(document.getElementById("web_visits").value),
+                recency: Number(document.getElementById("recency").value)
+            };
+
+            result.textContent = "Loading...";
+
+            try {
+                const response = await fetch("/predict", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(data)
+                });
+
+                const res = await response.json();
+
+                if (!response.ok) {
+                    result.textContent = res.error || "Something went wrong.";
+                    return;
+                }
+
+                result.textContent =
+                    "Segment: " + res.segment + "\n" +
+                    "Why: " + res.why + "\n" +
+                    "At Risk: " + res.at_risk + "\n" +
+                    "Problem: " + res.problem + "\n" +
+                    "Best Channel: " + res.best_channel + "\n" +
+                    "Suggestion: " + res.suggestion + "\n" +
+                    "Festival Offer: " + res.festival_offer;
+            } catch (err) {
+                result.textContent = "Error connecting to server.";
+            }
+        });
+
+        const uploadForm = document.getElementById("uploadForm");
+        const uploadResult = document.getElementById("uploadResult");
+
+        uploadForm.addEventListener("submit", async function (e) {
+            e.preventDefault();
+
+            const fileInput = document.getElementById("csvFile");
+            if (!fileInput.files.length) {
+                uploadResult.textContent = "Please select a CSV file.";
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append("file", fileInput.files[0]);
+
+            uploadResult.textContent = "Loading...";
+
+            try {
+                const response = await fetch("/upload", {
+                    method: "POST",
+                    body: formData
+                });
+
+                const res = await response.json();
+
+                if (!response.ok) {
+                    uploadResult.textContent = res.error || "Something went wrong.";
+                    return;
+                }
+
+                let text = "Total Customers: " + res.total_customers + "\n\n";
+                for (const item of res.summary) {
+                    text +=
+                        "Segment: " + item.segment + "\n" +
+                        "Customers: " + item.count + " (" + item.percentage + "%)\n" +
+                        "At Risk: " + item.at_risk + "\n" +
+                        "Web Visit Problem: " + item.web_problem + "\n" +
+                        "Main Problem: " + item.main_problem + "\n" +
+                        "Solution: " + item.solution + "\n\n";
+                }
+                uploadResult.textContent = text.trim();
+            } catch (err) {
+                uploadResult.textContent = "Error connecting to server.";
+            }
+        });
+    </script>
+</body>
+
+</html>
