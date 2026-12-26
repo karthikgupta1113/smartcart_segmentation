@@ -33,7 +33,7 @@ Along with the model, I added some simple rules:
 
 ## Files
 
-- `SmartCart_Clustering_System.pdf`: problem statement
+- `SmartCart Clustering System.pdf`: problem statement
 - `smartcart_customers.csv`: dataset
 - `smartcart.ipynb`: my training work
 - `train.py`: trains and saves the model
