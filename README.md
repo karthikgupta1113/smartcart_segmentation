@@ -10,7 +10,7 @@ SmartCart is an e-commerce platform that uses the same marketing for all custome
 
 You can enter one customer's details, or upload a CSV file to get a summary of many customers. The required columns are shown on the page.
 
-## Who is it for
+## Who is it for...
 
 It is for marketing teams and analysts in e-commerce who want to understand their customers and plan better.
 
